@@ -63,9 +63,11 @@ Warheads fall toward your cities. **Type a warhead's letters to detonate a blast
 - **MIRV:** splits into more warheads mid-fall. Blast it early.
 - **DART:** a fast single letter. Hit it first.
 - **Squads:** groups of three converge on purpose, so waiting can pay.
+- **DRILL (orange):** a two- or three-letter pair picked from the transitions you find hardest, weighted by your error rate and your speed on each pair. Same-finger pairs and scissor pairs (top row to bottom row on neighbouring fingers) are treated as hard from the start. Finish one without a mistake for a CLEAN bonus. Each screen is one hand, so these are same-hand pairs. Alternation between hands is what SYNC rewards.
+- **SYNC:** every keystroke that switches hands charges the purple bar at the bottom of each screen, and a mistake drains it. When it is full, press **Space** for a pulse that blasts every warhead on both screens for a flat bonus per kill. Pulse kills don't count towards your best chain or the Adaptive difficulty.
 - **Cities:** four per screen, eight in total. Clearing a wave pays a bonus per surviving city (and extra for a flawless wave), and every second wave rebuilds one. Lose all eight and it's over.
 
-Backspace or Esc drops your current locks. **Tab** mutes or unmutes the sound. **Enter twice** (or END RUN in the top bar) ends the run early and shows your report. The game pauses when the window loses focus.
+Backspace or Esc drops your current locks. **Tab** mutes or unmutes the sound. **Space** fires a SYNC pulse when the bar is full. **Enter twice** (or END RUN in the top bar) ends the run early and shows your report. The game pauses when the window loses focus.
 
 ---
 
@@ -80,7 +82,14 @@ Waves introduce your keys gradually, so you build the layout from the home row o
 | 3 | Home and top rows |
 | 4+ | Everything, including letters you placed on thumb or outer keys |
 
-A short four-step tutorial runs the first time you play, and you can replay it from the menu. Pick **Chill**, **Normal** or **Hard** difficulty.
+A short four-step tutorial runs the first time you play, and you can replay it from the menu. Pick **Chill**, **Normal**, **Hard** or **Adaptive** difficulty.
+
+**Adaptive** tunes itself to you. It starts near Normal (and near where your last Adaptive run ended) and re-tunes the fall speed after every wave, between 0.6x and 1.5x:
+
+- It speeds up when you stop warheads early in their fall and make few mistakes.
+- It eases off when your accuracy drops or warheads reach the ground, and a lost city slows things down at once.
+
+A SPEED readout in the top bar shows the current level with an arrow for the last change, and the run report plots it on the WPM chart.
 
 ---
 
@@ -147,6 +156,7 @@ Everything is synthesised in the browser, so there are no audio files.
 - **Run report:** score, WPM, raw WPM, accuracy (overall, left hand, right hand), consistency, best chain, best alternation streak, with a badge for a new best score or WPM.
 - **WPM chart:** your last-10-seconds WPM and run average across the run, with markers for mistakes, lost cities and each new wave, so you can see where a run fell apart.
 - **Key heatmap on your real keyboard:** error rate per key drawn on the actual board geometry, for **this run** or **all time**. All-time stats are stored per physical key and board, so switching layout or board doesn't mix them up.
+- **Letter pairs to work on:** the report and the stats screen list your worst same-hand transitions with the error rate, average time between the two keys and whether it is a same-finger or scissor pair. They are stored per physical key pair and board, so changing layout doesn't mix them up.
 - **Full stats screen:** averages, day streak, personal bests per difficulty, the last 12 runs and the all-time heatmap.
 - WPM counts active play time only, not the gaps between waves or time spent paused.
 - A local top 5 and your weakest keys, which the game spawns more often.
