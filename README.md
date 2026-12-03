@@ -65,7 +65,7 @@ Warheads fall toward your cities. **Type a warhead's letters to detonate a blast
 - **Squads:** groups of three converge on purpose, so waiting can pay.
 - **Cities:** four per screen, eight in total. Clearing a wave pays a bonus per surviving city (and extra for a flawless wave), and every second wave rebuilds one. Lose all eight and it's over.
 
-Backspace or Esc drops your current locks. The game pauses when the window loses focus.
+Backspace or Esc drops your current locks. **Tab** mutes or unmutes the sound. **Enter twice** (or END RUN in the top bar) ends the run early and shows your report. The game pauses when the window loses focus.
 
 ---
 
@@ -130,12 +130,27 @@ Make sure layer 0 is your base letter layer. The dictionary and the letter pools
 
 ---
 
-## 📈 Stats and Progress
+## 🔊 Sound
 
-- Score, wave, combo, alternation streak and live WPM on the HUD.
-- A run report with accuracy (overall, left and right hand), WPM, best chain and best alternation streak.
-- A local top 5 and your weakest keys.
-- Everything is stored in your browser. **Reset all saved data** at the bottom of the menu wipes it.
+Everything is synthesised in the browser, so there are no audio files.
+
+- **Keystroke sound:** off, **click** (a short filtered noise tick) or **beep** (a soft sine tone). Wrong keys get their own duller sound, and the pitch climbs a little with your combo.
+- **Effects:** blasts, chains, wave starts, city losses and RESONANCE can be switched off separately from the keys.
+- **Stereo by hand:** left-hand keys play in your left ear and right-hand keys in your right, and blasts pan to where they happen on screen. It makes a neglected hand easy to hear. Switch it off in the same menu box if you prefer.
+- A built-in limiter keeps long chains from clipping. Press **Tab** in a run (or click SOUND in the HUD) to mute.
+
+---
+
+## 📈 Results, Stats and Progress
+
+- Live HUD: score, wave, combo, alternation streak, WPM and cities left.
+- **Run report:** score, WPM, raw WPM, accuracy (overall, left hand, right hand), consistency, best chain, best alternation streak, with a badge for a new best score or WPM.
+- **WPM chart:** your last-10-seconds WPM and run average across the run, with markers for mistakes, lost cities and each new wave, so you can see where a run fell apart.
+- **Key heatmap on your real keyboard:** error rate per key drawn on the actual board geometry, for **this run** or **all time**. All-time stats are stored per physical key and board, so switching layout or board doesn't mix them up.
+- **Full stats screen:** averages, day streak, personal bests per difficulty, the last 12 runs and the all-time heatmap.
+- WPM counts active play time only, not the gaps between waves or time spent paused.
+- A local top 5 and your weakest keys, which the game spawns more often.
+- Everything is stored in your browser. **Reset all saved data** at the bottom of the menu wipes it, and the stats screen can clear just the history.
 
 ---
 
