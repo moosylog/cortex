@@ -1,21 +1,21 @@
-<sup> AI generated</sup>
+<sup>AI generated</sup>
 <div align="center">
 
-# CORTEX
-**Divide your focus. Master the split. Defend the Core.**
+# CORTEX: Last Light
+**Two hands. Two skies. Eight cities.**
 
-[![HTML5](https://img.shields.io/badge/HTML5-Strict-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
+[![HTML5](https://img.shields.io/badge/HTML5-Single_File-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-00FF66?style=for-the-badge)](#)
-[![eSports Ready](https://img.shields.io/badge/eSports-Ready-BC13FE?style=for-the-badge)](#)
+[![Split Keyboards](https://img.shields.io/badge/Split_Keyboards-Ready-BC13FE?style=for-the-badge)](#)
 [![Moosy Research](https://img.shields.io/badge/Moosy_Research-2026-00E5FF?style=for-the-badge)](#)
 
-*A dual-monitor typing survival engine that hardwires left-right hand independence and peripheral reaction times.*
+*A two-screen typing defence game that trains left-right hand independence on split and columnar keyboards.*
 
 <br>
 
 <a href="https://moosylog.github.io/cortex/" target="_blank">
-  <img 
-    src="https://img.shields.io/badge/🚀%20LAUNCH%20CORTEX-TRAIN%20NOW-00FF66?style=for-the-badge"
+  <img
+    src="https://img.shields.io/badge/🚀%20LAUNCH%20CORTEX-PLAY%20NOW-00FF66?style=for-the-badge"
     alt="Launch Cortex"
   />
 </a>
@@ -26,113 +26,134 @@
 
 ---
 
-## 📊 The Science: Why Most Typing Practice Fails
+## 📊 Why Most Typing Practice Fails
 
-You don’t master a split ergonomic keyboard by typing linear sentences on a single screen. 
+You don't master a split ergonomic keyboard by typing linear sentences on a single screen.
 
-Studies in motor learning show that traditional, static typing tests trap users in a **"WPM Plateau."** They don't penalize visual dependency (looking at your hands) or enforce strict bilateral hand separation. 
+Static typing tests let you plateau. They don't punish looking at your hands, and they don't care which hand does the work. Moving to a columnar split board like a Corne, Voyager or Glove80 usually costs you speed at first, and getting it back takes active muscle-memory rewiring, not passive repetition.
 
-Furthermore, when transitioning to a columnar split keyboard like a Corne or Glove80, community data shows users typically experience a brutal **30% to 50% drop** in typing speed. Getting back to 100%—and pushing past it—requires **active muscle memory rewiring**, not passive repetition.
+- Linear reading = poor peripheral awareness
+- Unbalanced hand usage = typing bottlenecks
+- Static practice = panic under real-world pressure
 
-- Linear reading = poor peripheral awareness  
-- Unbalanced hand usage = typing bottlenecks  
-- Static practice = panic under real-world cognitive load  
-
----
-
-## 📈 By The Numbers: The Gamification Advantage
-
-CORTEX leverages proven cognitive science to accelerate your adaptation period. By wrapping a split-brain diagnostic test inside a high-stakes survival game, it hacks your brain's flow state.
-
-* **Up to 40% Faster Skill Retention:** Research into gamified motor-learning indicates that high-pressure loops trigger adrenaline and dopamine, cementing new neural pathways and improving retention rates by up to 40% compared to rote typing exercises.
-* **100% Strict Hand Separation:** Because the left monitor only generates left-hand keys (and vice versa), your brain is physically forced to stop "cheating" and crossing the midline. 
-* **Unlocking Zero Ulnar Deviation:** By strictly enforcing left/right boundary discipline, CORTEX ensures you utilize your split keyboard exactly as designed, preventing the wrist-twisting cross-over reaches common on flat keyboards.
+CORTEX wraps the practice in a game with consequences, so you stop looking down and start trusting your hands.
 
 ---
 
-## 🧠 What This Game Actually Trains
+## 🧠 What This Game Trains
 
-CORTEX is a high-end diagnostic tool disguised as a cyberpunk arcade shooter. 
+CORTEX is a typing trainer disguised as an arcade defence game.
 
-- **The Dual Monitors** force you to split your peripheral vision. Left-screen targets are mapped *strictly* to your left hand. Right-screen to your right.  
-- **The Threat Mutations** analyze your ability to track moving, pulsing, and cloaked text, forcing you to rely on blind muscle memory rather than staring at your keys.  
-- **The Core Link** demands extreme accuracy. Missing breaks your combo and damages your hull; perfect typing grants screen-clearing EMPs.  
+- **Two screens, two hands.** The left screen only ever shows letters from your left hand, the right screen only from your right. Each hand locks its own target, so you work both skies at once.
+- **Blind accuracy.** A wrong key jams that hand for 0.7 seconds, leaves that sky defenceless and breaks your combo.
+- **Alternation.** Switching hands builds your alternation streak, and a high streak and combo make your blasts bigger.
+- **Your weak keys.** The game tracks your accuracy per key and spawns your weakest letters more often.
 
-You are not just typing—you are **severing the mental dependency between your left and right hands.**
+You are not just typing. You are **severing the mental dependency between your left and right hands.**
 
 ---
 
 ## 🚀 How It Works
 
-Typing becomes dual-wielded tactical defense.
+Warheads fall toward your cities. **Type a warhead's letters to detonate a blast on it.**
 
-- Words descend on two distinct radar screens.  
-- Your physical keyboard halves act as independent weapon systems.  
-- Survive 45-second sprints to build combos and advance to deadlier threat levels.  
-- Flawless typing charges your Core Link for massive tactical strikes.  
+- **Chain reactions:** any warhead caught in a blast explodes too, and each one in the chain is worth more than the last. Let them bunch up, then pop the middle for a cluster bonus.
+- **Shockwave:** a chain of 5 or more sends a shockwave to the other screen.
+- **LINK pairs (gold):** finish one, then its twin on the other screen within 2.6 seconds for a giant **RESONANCE** blast.
+- **MIRV:** splits into more warheads mid-fall. Blast it early.
+- **DART:** a fast single letter. Hit it first.
+- **Squads:** groups of three converge on purpose, so waiting can pay.
+- **Cities:** four per screen, eight in total. Clearing a wave pays a bonus per surviving city (and extra for a flawless wave), and every second wave rebuilds one. Lose all eight and it's over.
 
-The result:  
-👉 An addictive, high-stress loop that forces absolute spatial mastery of your keyboard layout.
-
----
-
-## 🎯 What You Gain
-
-- Total left/right hand typing independence.  
-- Enhanced peripheral reading and multi-target acquisition.  
-- Immediate elimination of visual dependency (staring at the board).  
-- A verified push past your standard QWERTY WPM plateau.
+Backspace or Esc drops your current locks. The game pauses when the window loses focus.
 
 ---
 
-## 🔥 Core Systems
+## 🔓 Progression
 
-* **Hardware-Aware Dictionary:** CORTEX reads your exact layout. Threats on `SYS.RADAR` (Left) are generated exclusively from your left-hand key pool. `SYS.TACTICAL` (Right) uses only right-hand keys.  
-* **Threat Mutations:** Enemies adapt to your speed. *Weavers* dodge your eyes, *Ghosts* stay cloaked until you type, and *Surprises* test pure twitch-reaction time.  
-* **Zero-Latency Spatial Audio:** Synthesized Web Audio API oscillators provide instant, directional feedback (left/right ear) for every keystroke and incoming threat.  
-* **Core Link & EMP:** Consistency builds power. Flawless typing charges your Core Link. Once full, execute the Synergy Word to detonate an EMP, clear both screens, and restore your Hull Integrity.  
+Waves introduce your keys gradually, so you build the layout from the home row outwards.
 
----
+| Wave | Keys in play |
+|------|--------------|
+| 1 | Home row, without the inner index column |
+| 2 | Full home row |
+| 3 | Home and top rows |
+| 4+ | Everything, including letters you placed on thumb or outer keys |
 
-## ⌨️ Supported Keyboards
-
-* MoErgo Glove80  
-* MoErgo Go60  
-* Corne (42-key)  
-* ZSA Voyager  
-* Standard ANSI 60% keyboards  
-
-Supports QWERTY, Colemak, Colemak-DH, and Dvorak natively.
+A short four-step tutorial runs the first time you play, and you can replay it from the menu. Pick **Chill**, **Normal** or **Hard** difficulty.
 
 ---
 
-## 📁 Custom Layout Support
+## ⌨️ Pick Your Keyboard
 
-Upload your own JSON layout:
+Choose a board from the dropdown and the setup screen draws it from its real geometry: column stagger, rotated thumb clusters and add-ons such as touchpads, scroll pads and trackballs.
 
-- Keys are mapped to your left and right pools automatically.  
-- The dictionary instantly adapts to your custom keymap.  
-- Training maps to your exact, physical ortholinear/columnar setup.  
+| Keyboard | Launch link | `kb` value |
+|----------|-------------|------------|
+| MoErgo Go60 | [?kb=go60](https://moosylog.github.io/cortex/?kb=go60) | `go60` |
+| MoErgo Glove80 | [?kb=glove80](https://moosylog.github.io/cortex/?kb=glove80) | `glove80` |
+| Corne (42-key) | [?kb=corne](https://moosylog.github.io/cortex/?kb=corne) | `corne` |
+| Corne 3x5 / Sweep / Ferris (34-36 key) | [?kb=corne5](https://moosylog.github.io/cortex/?kb=corne5) | `corne5` (or `sweep`, `ferris`) |
+| ZSA Voyager | [?kb=voyager](https://moosylog.github.io/cortex/?kb=voyager) | `voyager` |
+| Keychron Orca Echo | [?kb=orca](https://moosylog.github.io/cortex/?kb=orca) | `orca` (or `orcaecho`, `echo`) |
+| Standard ANSI 60% | [?kb=ansi60](https://moosylog.github.io/cortex/?kb=ansi60) | `ansi60` (or `ansi`) |
+| Simple 3×10 grid | [?kb=grid](https://moosylog.github.io/cortex/?kb=grid) | `grid` |
 
-Directly compatible with MoErgo configurator JSON exports.
+### Startup switch
+
+Add `?kb=<keyboard>` to the address and the game opens with that board already selected, so you can bookmark one link per keyboard. Case and punctuation don't matter: `?kb=Orca-Echo` is the same as `?kb=orca`. `?keyboard=` and `?hw=` work in place of `?kb=`. An unknown value is ignored.
+
+Built-in layouts: **QWERTY, Colemak, Colemak-DH and Dvorak**.
+
+---
+
+## 🖱️ Drag-and-Drop Layout Editor
+
+Your layout isn't limited to the presets. In the setup screen, rearrange it visually:
+
+- **Drag a key onto another** to swap them, or **drag it onto an empty key** to move it. Tapping two keys works too.
+- **Any key can hold a letter**, including outer columns and thumb keys. A letter plays for the half of the keyboard it sits on, and joins the game from wave 4.
+- **Undo** steps back through your moves. Your custom layout is saved, and keys outside the main 3×5 blocks are remembered per keyboard.
+- The keys are coloured by hand (cyan left, pink right) and, once you have played, by your accuracy on each key.
+- START is blocked if a half has fewer than 4 letters.
+
+---
+
+## 📁 Import Your Keymap
+
+Drop in a file instead of dragging, using **Load a keymap JSON** in the setup screen:
+
+- **Keymap JSON (ZMK-style export):** layer 0 is read and the letter keys are mapped onto the board automatically. Supported: Go60, Glove80, Corne (36 and 42 key), Voyager, Orca Echo and Ferris/Sweep.
+- **Board JSON:** load a board record (for example `go60.json`) to add a new board or update the geometry of an existing one. The keys need `hand`, `row` (`top`, `home`, `bottom`) and `col` (0-4 for the letter block).
+
+Make sure layer 0 is your base letter layer. The dictionary and the letter pools adapt to whatever you load.
+
+---
+
+## 📈 Stats and Progress
+
+- Score, wave, combo, alternation streak and live WPM on the HUD.
+- A run report with accuracy (overall, left and right hand), WPM, best chain and best alternation streak.
+- A local top 5 and your weakest keys.
+- Everything is stored in your browser. **Reset all saved data** at the bottom of the menu wipes it.
 
 ---
 
 ## 🕹️ Quick Start
 
-- Open CORTEX  
-- Select your hardware & layout  
-- Initialize the Core  
-- Defend the system  
+1. Open CORTEX, or a bookmarked `?kb=` link for your board.
+2. Pick your layout, or drag keys into your own.
+3. Choose a difficulty and hit **Enter**.
+4. Defend the cities.
 
-No installs. No setup. No friction.
+No installs. No accounts. One HTML file with zero dependencies.
 
 ---
 
 ## 🧬 Bottom Line
 
-If you want to master a split keyboard and break your WPM plateau, standard typing tests won't cut it. 
+If you want to master a split keyboard and break your WPM plateau, standard typing tests won't cut it.
 
-You need spatial awareness. You need hand independence. You need consequences.
+You need hand independence. You need spatial awareness. You need consequences.
 
-**Divide your focus. Master the split. Defend the Core.**
+**Two hands. Two skies. Eight cities.**
