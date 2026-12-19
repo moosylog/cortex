@@ -3,6 +3,7 @@ import type { HandSide, KeySoundPack } from '../types/cortex';
 export interface AudioSettings {
   sk: KeySoundPack;
   fx: number;
+  music: number;
   pan: number;
   mute: number;
   vol: number;
@@ -18,7 +19,7 @@ export class CortexAudio {
   private masterGain: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
   private voices = 0;
-  private settings: AudioSettings = { sk: 2, fx: 1, pan: 1, mute: 0, vol: 0.85 };
+  private settings: AudioSettings = { sk: 2, fx: 1, music: 0, pan: 1, mute: 0, vol: 0.85 };
   private musicTimer: number | null = null;
   private nextNoteTime = 0;
   private beatStep = 0;
@@ -74,7 +75,10 @@ export class CortexAudio {
       const g = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, start);
-      g.gain.setValueAtTime(Math.max(0.0001, vol), start);
+      const peak = Math.max(0.0001, vol);
+      const atk = Math.min(0.012, dur * 0.25);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(peak, start + atk);
       g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
       osc.connect(g);
       g.connect(this.routePan(ctx, pan));
@@ -83,7 +87,7 @@ export class CortexAudio {
         this.voices = Math.max(0, this.voices - 1);
       };
       osc.start(start);
-      osc.stop(start + dur + 0.01);
+      osc.stop(start + dur + 0.02);
     } catch {
       // Ignore audio errors in restricted contexts
     }
@@ -166,10 +170,10 @@ export class CortexAudio {
   blastSound(hand: HandSide, panX: number, chain = 0): void {
     const pan = Math.max(-1, Math.min(1, (hand ? 0.5 : -0.5) + (panX - 0.5) * 0.85));
     if (chain === 0) {
-      this.beep(185, 0.26, 0.075, 'sawtooth', pan);
-      this.beep(92, 0.2, 0.06, 'sine', pan);
+      this.beep(155, 0.22, 0.06, 'triangle', pan);
+      this.beep(82, 0.24, 0.055, 'sine', pan);
     } else {
-      this.beep(290 + Math.min(chain, 14) * 58, 0.12, 0.055, 'triangle', pan);
+      this.beep(290 + Math.min(chain, 12) * 42, 0.14, 0.042, 'sine', pan);
     }
   }
 
@@ -223,8 +227,8 @@ export class CortexAudio {
       const ctx = this.ensureContext();
       if (!ctx) return;
       const base = ctx.currentTime + 0.01;
-      [293.66, 440, 587.33, 880].forEach((f, idx) => {
-        this.beep(f, 0.28, 0.055, 'sawtooth', idx % 2 ? 0.45 : -0.45, base + idx * 0.05);
+      [293.66, 440, 587.33, 739.99].forEach((f, idx) => {
+        this.beep(f, 0.34, 0.045, 'triangle', idx % 2 ? 0.35 : -0.35, base + idx * 0.06);
       });
     } catch {
       // Ignore
@@ -245,7 +249,48 @@ export class CortexAudio {
     }
   }
 
-  /** Sample-accurate lookahead scheduler for background tension pulse */
+  private playSoftPad(
+    ctx: AudioContext,
+    freq: number,
+    dur: number,
+    peak: number,
+    pan: number,
+    when: number
+  ): void {
+    if (!this.masterGain || this.voices > 20) return;
+    try {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, when);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(720, when);
+      filter.Q.value = 0.6;
+      const attack = Math.min(0.45, dur * 0.3);
+      const release = Math.min(0.9, dur * 0.45);
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(peak, when + attack);
+      g.gain.setValueAtTime(peak * 0.8, when + Math.max(attack, dur - release));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(this.routePan(ctx, pan));
+      this.voices++;
+      osc.onended = () => {
+        this.voices = Math.max(0, this.voices - 1);
+      };
+      osc.start(when);
+      osc.stop(when + dur + 0.04);
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  /**
+   * Optional calm, low-passed ambient chord bed (Fmaj7 -> Em7 -> Dm9 -> Cmaj7)
+   * designed for sustained focus and enjoyment rather than repetitive beeps.
+   */
   startScheduler(
     getState: () => { active: boolean; ok: boolean; sync: number; boss: boolean; overdrive?: boolean }
   ): void {
@@ -254,8 +299,16 @@ export class CortexAudio {
     this.nextNoteTime = 0;
     this.beatStep = 0;
 
+    // Gentle, warm focus chord voicings (bass + soft triad/7th)
+    const chords: Array<{ bass: number; tones: number[] }> = [
+      { bass: 87.31, tones: [174.61, 220.0, 261.63, 329.63] }, // Fmaj7
+      { bass: 82.41, tones: [164.81, 196.0, 246.94, 293.66] }, // Em7
+      { bass: 73.42, tones: [174.61, 220.0, 261.63, 329.63] }, // Dm9
+      { bass: 65.41, tones: [164.81, 196.0, 246.94, 293.66] }, // Cmaj9
+    ];
+
     this.musicTimer = window.setInterval(() => {
-      if (!this.settings.fx || this.settings.mute || !this.getPulseState) return;
+      if (!this.settings.music || this.settings.mute || !this.getPulseState) return;
       const st = this.getPulseState();
       if (!st.active) {
         this.nextNoteTime = 0;
@@ -264,30 +317,35 @@ export class CortexAudio {
       const ctx = this.ctx;
       if (!ctx || ctx.state !== 'running') return;
       if (this.nextNoteTime < ctx.currentTime) {
-        this.nextNoteTime = ctx.currentTime + 0.05;
+        this.nextNoteTime = ctx.currentTime + 0.08;
       }
-      const lookahead = 0.12;
-      const od = Boolean(st.overdrive);
-      const stepDur = od ? 0.19 : 0.24;
-      const arp = od ? [293.66, 440, 523.25, 587.33] : [220, 329.63, 392, 440];
+
+      const barDur = st.overdrive ? 2.6 : 3.2;
+      const lookahead = 0.25;
       while (this.nextNoteTime < ctx.currentTime + lookahead) {
-        const idx = this.beatStep;
-        if (idx % 4 === 0) {
-          this.beep(od ? 65.41 : 55, 0.19, st.ok ? (od ? 0.072 : 0.055) : 0.02, 'triangle', 0, this.nextNoteTime);
+        const chord = chords[this.beatStep % chords.length];
+        const when = this.nextNoteTime;
+
+        // Warm low bass root
+        this.playSoftPad(ctx, chord.bass, barDur * 0.96, st.ok ? 0.032 : 0.015, 0, when);
+
+        // Soft Rhodes-like chord shimmer spread gently in stereo
+        if (st.ok) {
+          chord.tones.forEach((f, idx) => {
+            const pan = idx % 2 === 0 ? -0.35 : 0.35;
+            this.playSoftPad(ctx, f, barDur * 0.88, 0.014, pan, when + idx * 0.06);
+          });
+          // Delicate single pentatonic bell note on high Sync / Overdrive
+          if (st.overdrive || st.sync > 55) {
+            const bell = chord.tones[(this.beatStep + 2) % chord.tones.length] * 2;
+            this.playSoftPad(ctx, bell, barDur * 0.48, 0.008, this.beatStep % 2 ? 0.45 : -0.45, when + barDur * 0.5);
+          }
         }
-        if (od && idx % 4 === 2 && st.ok) {
-          this.beep(98, 0.12, 0.036, 'sawtooth', 0, this.nextNoteTime);
-        }
-        if (st.ok && (od || st.sync > 28)) {
-          this.beep(arp[idx % 4], 0.085, od ? 0.026 : 0.018, 'sine', idx % 2 ? 0.3 : -0.3, this.nextNoteTime);
-        }
-        if (st.ok && (od || st.sync > 62 || st.boss)) {
-          this.beep(od ? 1760 : 1320, 0.028, od ? 0.012 : 0.009, 'triangle', idx % 2 ? 0.2 : -0.2, this.nextNoteTime);
-        }
-        this.nextNoteTime += stepDur;
+
+        this.nextNoteTime += barDur;
         this.beatStep++;
       }
-    }, 35);
+    }, 80);
   }
 
   stopScheduler(): void {

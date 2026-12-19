@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, Play, Star, Volume2 } from 'lucide-react';
 import { DIFFICULTY_LABELS, filterLeaderboard, MODE_LABELS } from '../analytics/diagnostics';
-import { getLayoutIssue, LAYOUT_LABELS } from '../data/layouts';
-import { TRAINING_TRACKS } from '../data/lessons';
+import { getCharMapForBoard, getLayoutIssue, getLayoutRows, LAYOUT_LABELS } from '../data/layouts';
+import { TRAINING_TRACKS, type LessonKeyScope } from '../data/lessons';
 import type {
   CompiledBoard,
   DifficultyId,
@@ -12,6 +12,7 @@ import type {
   PersistedConfig,
   RawBoardDef,
 } from '../types/cortex';
+import { BoardPreviewCanvas } from './BoardPreviewCanvas';
 import { KeyboardEditor } from './KeyboardEditor';
 import { TitleBackdrop } from './TitleBackdrop';
 
@@ -61,6 +62,30 @@ export function MenuScreen({
 
   const ex = cfg.lay === 'custom' && cfg.ex ? cfg.ex[board.id] || {} : {};
   const layoutIssue = getLayoutIssue(board, cfg.lay, cfg.custom, ex);
+  const charBySlot = getCharMapForBoard(board, cfg.lay, cfg.custom, ex);
+  const layoutRows = getLayoutRows(cfg.lay, cfg.custom);
+
+  const recommendedLessonId =
+    TRAINING_TRACKS.find((t) => (cfg.lp[t.id]?.stars || 0) < 3)?.id ?? null;
+
+  const describeScopeKeys = (scope: LessonKeyScope): string => {
+    if (scope === 'all') return 'All letters';
+    const filterChars = (row: string, excludeInner: boolean) =>
+      [...row]
+        .filter((ch, c) => /[a-z]/.test(ch) && (!excludeInner || (c !== 4 && c !== 5)))
+        .map((ch) => ch.toUpperCase());
+    if (scope === 'home-core') {
+      const l = filterChars(layoutRows[1].slice(0, 5), true).join('');
+      const r = filterChars(layoutRows[1].slice(5), false).slice(1).join('');
+      return `${l} · ${r}`;
+    }
+    if (scope === 'home-full') {
+      const l = filterChars(layoutRows[1].slice(0, 5), false).join('');
+      const r = filterChars(layoutRows[1].slice(5), false).join('');
+      return `${l} · ${r}`;
+    }
+    return 'Home + Top rows';
+  };
 
   const matchingTop = filterLeaderboard(cfg.sc, {
     boardId: board.id,
@@ -290,6 +315,13 @@ export function MenuScreen({
                     </button>
                   )}
                 </div>
+
+                <BoardPreviewCanvas
+                  board={board}
+                  charBySlot={charBySlot}
+                  colorBlind={Boolean(cfg.cb)}
+                  onClick={() => setTab('keyboard')}
+                />
               </div>
             </div>
 
@@ -385,14 +417,14 @@ export function MenuScreen({
                   </label>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-2 gap-2 text-xs">
                   <select
                     value={cfg.sk}
                     onChange={(e) => {
                       onUpdateCfg({ sk: Number(e.target.value) as KeySoundPack });
                       setTimeout(onTestSound, 40);
                     }}
-                    className="rounded-md border border-slate-700 bg-[#070b14] px-2 py-2 text-xs text-slate-100"
+                    className="rounded-md border border-slate-700 bg-[#070b14] px-2.5 py-2 text-xs text-slate-100"
                     aria-label="Keystroke sound"
                   >
                     <option value={0}>Keys: Off</option>
@@ -406,11 +438,21 @@ export function MenuScreen({
                       onUpdateCfg({ fx: Number(e.target.value) });
                       setTimeout(onTestSound, 40);
                     }}
-                    className="rounded-md border border-slate-700 bg-[#070b14] px-2 py-2 text-xs text-slate-100"
+                    className="rounded-md border border-slate-700 bg-[#070b14] px-2.5 py-2 text-xs text-slate-100"
                     aria-label="Effects sound"
                   >
                     <option value={1}>FX: On</option>
                     <option value={0}>FX: Off</option>
+                  </select>
+
+                  <select
+                    value={cfg.music}
+                    onChange={(e) => onUpdateCfg({ music: Number(e.target.value) })}
+                    className="rounded-md border border-slate-700 bg-[#070b14] px-2.5 py-2 text-xs text-slate-100"
+                    aria-label="Background music"
+                  >
+                    <option value={0}>Music: Off</option>
+                    <option value={1}>Music: Calm pad</option>
                   </select>
 
                   <select
@@ -419,7 +461,7 @@ export function MenuScreen({
                       onUpdateCfg({ pan: Number(e.target.value) });
                       setTimeout(onTestSound, 40);
                     }}
-                    className="rounded-md border border-slate-700 bg-[#070b14] px-2 py-2 text-xs text-slate-100"
+                    className="rounded-md border border-slate-700 bg-[#070b14] px-2.5 py-2 text-xs text-slate-100"
                     aria-label="Stereo hand panning"
                   >
                     <option value={1}>Stereo: On</option>
@@ -472,16 +514,20 @@ export function MenuScreen({
               {TRAINING_TRACKS.map((track) => {
                 const prog = cfg.lp[track.id];
                 const stars = prog?.stars || 0;
+                const isRecommended = recommendedLessonId === track.id;
                 return (
                   <div
                     key={track.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#0b1220] p-5 transition-colors hover:border-slate-700"
+                    className={`flex flex-col justify-between rounded-xl border bg-[#0b1220] p-5 transition-colors ${
+                      isRecommended ? 'border-cyan-400/60' : 'border-slate-800 hover:border-slate-700'
+                    }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="text-xs font-medium text-cyan-400">
                             0{track.order}. {track.focus}
+                            {isRecommended && <span className="text-amber-300"> · Recommended</span>}
                           </div>
                           <h2 className="mt-1 font-display text-2xl font-extrabold tracking-wide text-white">
                             {track.title}
@@ -499,6 +545,9 @@ export function MenuScreen({
                         </div>
                       </div>
                       <p className="mt-2.5 text-sm leading-relaxed text-slate-400">{track.summary}</p>
+                      <div className="mt-2.5 text-xs text-slate-400">
+                        Keys: <span className="font-mono font-semibold text-slate-200">{describeScopeKeys(track.keyScope)}</span>
+                      </div>
                     </div>
 
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">

@@ -10,6 +10,7 @@ import type {
   KeyStats,
   LayoutId,
   LeaderboardEntry,
+  RunHistoryEntry,
 } from '../types/cortex';
 
 export function buildBigramChips(
@@ -210,9 +211,11 @@ export function buildCoachInsight(params: {
   wpm: number;
   bestAlt: number;
   avgReactionMs: number | null;
+  leftReactionMs?: number | null;
+  rightReactionMs?: number | null;
   topConfusion?: ConfusionPair;
 }): string {
-  const { ergo, accuracy, bestAlt, avgReactionMs, topConfusion } = params;
+  const { ergo, accuracy, bestAlt, avgReactionMs, leftReactionMs, rightReactionMs, topConfusion } = params;
   if (ergo.sfbErrorRate != null && ergo.sfbCount >= 3 && ergo.sfbErrorRate >= 0.2) {
     return `Same-finger pairs caused ${Math.round(ergo.sfbErrorRate * 100)}% misses—run Lesson 5 (SFB & Scissor Control) to smooth finger resets.`;
   }
@@ -220,8 +223,13 @@ export function buildCoachInsight(params: {
     const side = ergo.weakerHand === 'left' ? 'Left hand' : 'Right hand';
     return `${side} trailed by ${ergo.handGap}% accuracy. Slow slightly on ${ergo.weakerHand}-side reaches until both halves stay within 3%.`;
   }
+  if (leftReactionMs != null && rightReactionMs != null && Math.abs(leftReactionMs - rightReactionMs) >= 85) {
+    const slowSide = leftReactionMs > rightReactionMs ? 'Left hand' : 'Right hand';
+    const gap = Math.abs(leftReactionMs - rightReactionMs);
+    return `${slowSide} locked ${gap} ms slower on average. Preview upcoming pods on that monitor while finishing your opposite-hand key.`;
+  }
   if (topConfusion && topConfusion.count >= 2) {
-    return `Repeated substitution: pressed ${topConfusion.typed.toUpperCase()} for ${topConfusion.expected.toUpperCase()} (${topConfusion.count}×). Keep fingers anchored on home row before reaching.`;
+    return `Repeated substitution: pressed ${topConfusion.typed.toUpperCase()} for ${topConfusion.expected.toUpperCase()} (${topConfusion.count}×). Use Drill Confused Keys below to lock in muscle memory.`;
   }
   if (accuracy != null && accuracy < 90) {
     return 'Accuracy dipped below 90%, triggering hand jams. Prioritize zero-error streaks—speed and blast chains scale automatically.';
@@ -233,6 +241,96 @@ export function buildCoachInsight(params: {
     return 'Strong accuracy. Push alternation streaks past 10 to grow blast radius and charge Sync pulses faster.';
   }
   return 'Balanced, clean execution across both skies. Try Hard or a Daily challenge code to benchmark championship pace.';
+}
+
+export function buildNextRankGoal(params: {
+  grade: ChampionshipGrade;
+  accuracy: number | null;
+  wpm: number;
+  endedEarly: boolean;
+}): string {
+  const { grade, accuracy, wpm, endedEarly } = params;
+  const acc = accuracy ?? 0;
+  if (endedEarly) {
+    return 'Finish a full run (without ending early) to unlock A and S championship ranks.';
+  }
+  if (grade.letter === 'S') {
+    return 'Championship Tier achieved—try Hard or share a Daily challenge code to test your pace.';
+  }
+  const target =
+    grade.letter === 'C'
+      ? { letter: 'B', label: 'Contender', minAcc: 85, minComp: 62 }
+      : grade.letter === 'B'
+        ? { letter: 'A', label: 'Finalist Pace', minAcc: 92, minComp: 76 }
+        : { letter: 'S', label: 'Championship Tier', minAcc: 96, minComp: 88 };
+
+  const gaps: string[] = [];
+  if (acc < target.minAcc) gaps.push(`${target.minAcc}% accuracy (+${target.minAcc - acc}%)`);
+  if (grade.composite < target.minComp) {
+    const estWpmGap = Math.max(2, Math.ceil(((target.minComp - grade.composite) / 0.3) * 0.75));
+    gaps.push(`~${wpm + estWpmGap} WPM or steadier rhythm`);
+  }
+  return gaps.length
+    ? `Next rank ${target.letter} (${target.label}): reach ${gaps.join(' and ')}.`
+    : `Next rank ${target.letter} (${target.label}): hold ${target.minAcc}%+ accuracy across the full run.`;
+}
+
+export interface LearningTrendPoint {
+  index: number;
+  ts: number;
+  wpm: number;
+  acc: number | null;
+  score: number;
+  wave: number;
+}
+
+export interface LearningTrendSummary {
+  points: LearningTrendPoint[];
+  wpmDelta: number | null;
+  accDelta: number | null;
+}
+
+/**
+ * Summarizes real chronological progression across saved runs (oldest -> newest)
+ * so learners and judges can verify measurable improvement over time.
+ */
+export function computeLearningTrend(
+  history: RunHistoryEntry[],
+  maxPoints = 20
+): LearningTrendSummary {
+  const usable = history
+    .filter((h) => h.t >= 10 && !h.early)
+    .slice()
+    .sort((a, b) => a.ts - b.ts)
+    .slice(-maxPoints);
+
+  const points: LearningTrendPoint[] = usable.map((h, i) => ({
+    index: i,
+    ts: h.ts,
+    wpm: h.wpm,
+    acc: h.acc,
+    score: h.s,
+    wave: h.w,
+  }));
+
+  if (points.length < 4) {
+    return { points, wpmDelta: null, accDelta: null };
+  }
+
+  const windowSize = Math.min(3, Math.floor(points.length / 2));
+  const early = points.slice(0, windowSize);
+  const recent = points.slice(-windowSize);
+  const avg = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / arr.length;
+
+  const wpmDelta = Math.round(avg(recent.map((p) => p.wpm)) - avg(early.map((p) => p.wpm)));
+  const earlyAcc = early.map((p) => p.acc).filter((v): v is number => v != null);
+  const recentAcc = recent.map((p) => p.acc).filter((v): v is number => v != null);
+  const accDelta =
+    earlyAcc.length && recentAcc.length
+      ? Math.round(avg(recentAcc) - avg(earlyAcc))
+      : null;
+
+  return { points, wpmDelta, accDelta };
 }
 
 export interface LayoutErgonomicsSummary {

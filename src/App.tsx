@@ -93,6 +93,7 @@ export default function App() {
     drillLabel: null,
     lastFlash: null,
     jammed: [0, 0],
+    unlockedKeys: [],
   });
 
   const [report, setReport] = useState<RunReport | null>(null);
@@ -136,6 +137,7 @@ export default function App() {
     audioRef.current.updateSettings({
       sk: cfg.sk,
       fx: cfg.fx,
+      music: cfg.music,
       pan: cfg.pan,
       mute: cfg.mute,
       vol: cfg.vol,
@@ -369,7 +371,9 @@ export default function App() {
           <HudBar
             hud={hud}
             coachOpen={Boolean(cfg.coach)}
+            musicOn={Boolean(cfg.music)}
             onToggleCoach={() => updateCfg({ coach: cfg.coach ? 0 : 1 })}
+            onToggleMusic={() => updateCfg({ music: cfg.music ? 0 : 1 })}
             onToggleMute={toggleMute}
             onTogglePause={() => simRef.current?.togglePause()}
             onEndRun={() => {
@@ -469,6 +473,13 @@ export default function App() {
                       End Run
                     </button>
                   </div>
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-slate-800 pt-3 text-[11px] text-slate-400">
+                    <span><strong className="font-mono text-slate-200">A–Z</strong> fire</span>
+                    <span><strong className="font-mono text-slate-200">Space</strong> Sync pulse</span>
+                    <span><strong className="font-mono text-slate-200">Backspace</strong> drop lock</span>
+                    <span><strong className="font-mono text-slate-200">Tab</strong> mute</span>
+                    <span><strong className="font-mono text-slate-200">Esc</strong> end run</span>
+                  </div>
                 </div>
               </div>
             )}
@@ -503,6 +514,7 @@ export default function App() {
               board={currentBoard}
               charBySlot={charBySlot}
               nextKeys={hud.nextKeys}
+              unlockedKeys={hud.unlockedKeys}
               lastFlash={hud.lastFlash}
               colorBlind={Boolean(cfg.cb)}
             />
@@ -546,6 +558,7 @@ export default function App() {
               ex: cfgRef.current.ex,
               sk: cfgRef.current.sk,
               fx: cfgRef.current.fx,
+              music: cfgRef.current.music,
               pan: cfgRef.current.pan,
               vol: cfgRef.current.vol,
               rm: cfgRef.current.rm,

@@ -19,6 +19,7 @@ import type {
 } from '../types/cortex';
 import { FingerAccuracyChart } from './FingerAccuracyChart';
 import { HeatmapCanvas } from './HeatmapCanvas';
+import { ProgressTrendChart } from './ProgressTrendChart';
 
 interface StatsModalProps {
   cfg: PersistedConfig;
@@ -116,6 +117,12 @@ export function StatsModal({
           <MiniStat label="Total Runs" value={cfg.hist.length} />
           <MiniStat label="Day Streak" value={streak} accent="text-amber-300" />
         </div>
+
+        {/* Multi-session Learning Progression */}
+        <section className="mt-6 rounded-xl border border-slate-800 bg-[#0b1220] p-4">
+          <h3 className="mb-2 text-sm font-semibold text-slate-200">Learning Progress Over Time</h3>
+          <ProgressTrendChart history={cfg.hist} />
+        </section>
 
         {/* Filtered Leaderboard */}
         <section className="mt-8">

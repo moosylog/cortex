@@ -186,6 +186,7 @@ export interface PersistedConfig {
   boards?: RawBoardDef[];
   sk: KeySoundPack;
   fx: number;
+  music: number;
   pan: number;
   mute: number;
   vol: number;
@@ -331,6 +332,8 @@ export interface RunReport {
   bestAlt: number;
   durationSec: number;
   avgReactionMs: number | null;
+  leftReactionMs: number | null;
+  rightReactionMs: number | null;
   endSpeed: number;
   difficulty: DifficultyId;
   mode: GameModeId;
@@ -389,6 +392,7 @@ export interface HudSnapshot {
   drillLabel: string | null;
   lastFlash: KeyFlash | null;
   jammed: [number, number];
+  unlockedKeys: string[];
 }
 
 export interface DrillTarget {

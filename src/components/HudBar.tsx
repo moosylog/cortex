@@ -1,4 +1,4 @@
-import { Keyboard, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Keyboard, Music, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import type { HudSnapshot } from '../types/cortex';
 
 function formatClock(sec: number): string {
@@ -10,7 +10,9 @@ function formatClock(sec: number): string {
 interface HudBarProps {
   hud: HudSnapshot;
   coachOpen: boolean;
+  musicOn: boolean;
   onToggleCoach: () => void;
+  onToggleMusic: () => void;
   onToggleMute: () => void;
   onTogglePause: () => void;
   onEndRun: () => void;
@@ -19,7 +21,9 @@ interface HudBarProps {
 export function HudBar({
   hud,
   coachOpen,
+  musicOn,
   onToggleCoach,
+  onToggleMusic,
   onToggleMute,
   onTogglePause,
   onEndRun,
@@ -120,6 +124,21 @@ export function HudBar({
         >
           <Keyboard className="h-3.5 w-3.5" />
           <span className="hidden md:inline">Coach</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleMusic}
+          title={musicOn ? 'Turn off ambient music' : 'Turn on calm ambient music'}
+          className={`inline-flex h-9 w-9 items-center justify-center shrink-0 rounded-md border transition-colors ${
+            musicOn
+              ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-200'
+              : 'border-slate-700 bg-slate-900/60 text-slate-400 hover:border-slate-500 hover:text-white'
+          }`}
+          aria-label={musicOn ? 'Turn off ambient music' : 'Turn on ambient music'}
+          aria-pressed={musicOn}
+        >
+          <Music className="h-4 w-4" />
         </button>
 
         <button

@@ -162,6 +162,8 @@ export class CortexSimulation {
   private runConfusion: Record<string, number> = {};
   private reactionSum = 0;
   private reactionCount = 0;
+  private handReactionSum: [number, number] = [0, 0];
+  private handReactionCount: [number, number] = [0, 0];
   private lastFlash: KeyFlash | null = null;
 
   // Messaging
@@ -194,6 +196,7 @@ export class CortexSimulation {
     this.audio.updateSettings({
       sk: cfg.sk,
       fx: cfg.fx,
+      music: cfg.music,
       pan: cfg.pan,
       mute: cfg.mute,
       vol: cfg.vol,
@@ -656,6 +659,8 @@ export class CortexSimulation {
     this.runConfusion = {};
     this.reactionSum = 0;
     this.reactionCount = 0;
+    this.handReactionSum = [0, 0];
+    this.handReactionCount = [0, 0];
     this.lastFlash = null;
     this.disarmQuit();
 
@@ -907,17 +912,20 @@ export class CortexSimulation {
   }
 
   private rollWarhead(h: HandSide, deferPush = false): Warhead | null {
-    // Dedicated Targeted Drill Mode
+    // Dedicated Targeted Drill Mode (supports 2-key bigram drills and 1-key confusion drills)
     if (this.mode === 4 && this.drillTargets.length > 0) {
-      const candidates = this.drillTargets.filter(
-        (d) => this.handByChar[d.a] === h && this.handByChar[d.b] === h
+      const candidates = this.drillTargets.filter((d) =>
+        d.b
+          ? this.handByChar[d.a] === h && this.handByChar[d.b] === h
+          : this.handByChar[d.a] === h
       );
       if (candidates.length > 0) {
         const pick = candidates[Math.floor(this.rng() * candidates.length)];
-        const e = this.spawnWarhead(h, { code: pick.a + pick.b, kind: 'b', deferPush });
+        const code = pick.b ? pick.a + pick.b : pick.a;
+        const e = this.spawnWarhead(h, { code, kind: 'b', deferPush });
         if (e) {
           e.kind = 'b';
-          e.cl = this.classifyCode(e.code);
+          e.cl = pick.b ? this.classifyCode(e.code) : 'FOCUS';
         }
         return e;
       }
@@ -1364,6 +1372,8 @@ export class CortexSimulation {
         if (react > 0 && react < 4000) {
           this.reactionSum += react;
           this.reactionCount++;
+          this.handReactionSum[h] += react;
+          this.handReactionCount[h]++;
         }
       }
       target.lt = now;
@@ -1885,6 +1895,12 @@ export class CortexSimulation {
       bestAlt: this.bestAlt,
       durationSec: Math.round(this.activeSec),
       avgReactionMs: this.reactionCount ? Math.round(this.reactionSum / this.reactionCount) : null,
+      leftReactionMs: this.handReactionCount[0]
+        ? Math.round(this.handReactionSum[0] / this.handReactionCount[0])
+        : null,
+      rightReactionMs: this.handReactionCount[1]
+        ? Math.round(this.handReactionSum[1] / this.handReactionCount[1])
+        : null,
       endSpeed: this.speedMult,
       difficulty: this.diffId,
       mode: this.mode,
@@ -1971,6 +1987,7 @@ export class CortexSimulation {
       drillLabel: this.drillLabel,
       lastFlash: this.lastFlash && now - this.lastFlash.ts < 420 ? this.lastFlash : null,
       jammed: this.jam,
+      unlockedKeys: this.pools[0].concat(this.pools[1]),
     });
   }
 }

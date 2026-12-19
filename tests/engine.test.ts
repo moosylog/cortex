@@ -4,10 +4,12 @@ import {
   buildBigramChips,
   buildCoachInsight,
   buildConfusionPairs,
+  buildNextRankGoal,
   buildWeakFingerDrills,
   computeChampionshipGrade,
   computeFingerStats,
   computeLayoutErgonomics,
+  computeLearningTrend,
   computeRunErgonomics,
   filterLeaderboard,
 } from '../src/analytics/diagnostics';
@@ -741,5 +743,125 @@ describe('Championship Ergonomics & Grade Analytics', () => {
     assert.equal(normSim.sync, 20);
     assert.equal(normSim.warheads[0][0].typed, 0);
     assert.equal(normSim.locks[0], null);
+  });
+
+  it('tracks per-hand lock latency, emits unlockedKeys, and supports 1-key confusion drills', () => {
+    const cfg = createDefaultConfig();
+    cfg.dif = 1;
+    cfg.mute = 1;
+    let lastHud: HudSnapshot | null = null;
+    let lastReport: RunReport | null = null;
+    const sim = new CortexSimulation(cfg, new CortexAudio(), {
+      onSave: () => {},
+      onHud: (snap) => {
+        lastHud = snap;
+      },
+      onReport: (rep) => {
+        lastReport = rep;
+      },
+    });
+
+    assert.equal(sim.start({ tutorial: false, drillTargets: [{ a: 'a', b: '', label: 'A' }] }), null);
+    assert.ok((lastHud as unknown as HudSnapshot).unlockedKeys.length >= 8);
+
+    const now = performance.now();
+    sim.warheads[0] = [
+      {
+        id: 601,
+        code: 'as',
+        typed: 0,
+        mist: 0,
+        x0: 0.5,
+        y0: 50,
+        tx: 0.5,
+        ti: 1,
+        p: 0.2,
+        v: 40,
+        kind: '',
+        bornAt: now - 300,
+        sepOffsetY: 0,
+      },
+    ];
+    sim.warheads[1] = [
+      {
+        id: 602,
+        code: 'jk',
+        typed: 0,
+        mist: 0,
+        x0: 0.5,
+        y0: 50,
+        tx: 0.5,
+        ti: 1,
+        p: 0.2,
+        v: 40,
+        kind: '',
+        bornAt: now - 520,
+        sepOffsetY: 0,
+      },
+    ];
+
+    sim.handleKeyPress('a');
+    sim.handleKeyPress('j');
+    sim.quitRun();
+
+    const rep = lastReport as unknown as RunReport;
+    assert.ok(rep.leftReactionMs != null && rep.leftReactionMs >= 250);
+    assert.ok(rep.rightReactionMs != null && rep.rightReactionMs >= 450);
+
+    // Trigger 1-key drill wave spawn
+    const dSim = new CortexSimulation(cfg, new CortexAudio(), {
+      onSave: () => {},
+      onHud: () => {},
+      onReport: () => {},
+    });
+    assert.equal(dSim.start({ tutorial: false, drillTargets: [{ a: 'f', b: '', label: 'F' }] }), null);
+    dSim.warheads[0] = [];
+    dSim.step(0.05);
+    assert.equal(dSim.warheads[0][0]?.code, 'f');
+    assert.equal(dSim.warheads[0][0]?.cl, 'FOCUS');
+  });
+
+  it('computes real multi-session learning trends and actionable next-rank goals', () => {
+    const trend = computeLearningTrend([
+      { ts: 1000, s: 500, w: 2, wpm: 20, raw: 22, acc: 86, con: 70, bc: 2, ba: 3, d: 0, md: 0, b: 'grid', lay: 'qwerty', t: 45 },
+      { ts: 2000, s: 650, w: 2, wpm: 22, raw: 24, acc: 88, con: 72, bc: 2, ba: 4, d: 0, md: 0, b: 'grid', lay: 'qwerty', t: 45 },
+      { ts: 3000, s: 900, w: 3, wpm: 28, raw: 30, acc: 92, con: 78, bc: 3, ba: 6, d: 0, md: 0, b: 'grid', lay: 'qwerty', t: 45 },
+      { ts: 4000, s: 1200, w: 4, wpm: 34, raw: 36, acc: 95, con: 82, bc: 4, ba: 8, d: 0, md: 0, b: 'grid', lay: 'qwerty', t: 45 },
+    ]);
+    assert.equal(trend.points.length, 4);
+    assert.equal(trend.wpmDelta, 10);
+    assert.equal(trend.accDelta, 7);
+
+    const bGrade = computeChampionshipGrade({
+      wpm: 40,
+      accuracy: 90,
+      consistency: 80,
+      leftAcc: 90,
+      rightAcc: 90,
+      endedEarly: false,
+    });
+    const goal = buildNextRankGoal({ grade: bGrade, accuracy: 90, wpm: 40, endedEarly: false });
+    assert.ok(goal.includes('Next rank A'));
+    assert.ok(goal.includes('92% accuracy'));
+
+    const asymInsight = buildCoachInsight({
+      ergo: {
+        totalBigrams: 0,
+        sfbCount: 0,
+        scissorCount: 0,
+        sfbRate: 0,
+        scissorRate: 0,
+        sfbErrorRate: null,
+        handGap: 1,
+        weakerHand: null,
+      },
+      accuracy: 96,
+      wpm: 45,
+      bestAlt: 10,
+      avgReactionMs: 360,
+      leftReactionMs: 280,
+      rightReactionMs: 410,
+    });
+    assert.ok(asymInsight.includes('Right hand locked 130 ms slower'));
   });
 });

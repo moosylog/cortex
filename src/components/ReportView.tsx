@@ -4,6 +4,7 @@ import {
   buildBigramChips,
   buildCoachInsight,
   buildConfusionPairs,
+  buildNextRankGoal,
   computeChampionshipGrade,
   computeRunErgonomics,
   DIFFICULTY_LABELS,
@@ -65,8 +66,19 @@ export function ReportView({
     wpm: report.wpm,
     bestAlt: report.bestAlt,
     avgReactionMs: report.avgReactionMs,
+    leftReactionMs: report.leftReactionMs,
+    rightReactionMs: report.rightReactionMs,
     topConfusion: confusions[0],
   });
+  const nextRankGoal = buildNextRankGoal({
+    grade,
+    accuracy: report.accuracy,
+    wpm: report.wpm,
+    endedEarly: report.endedEarly,
+  });
+  const confusedTargets: DrillTarget[] = Array.from(new Set(confusions.map((c) => c.expected)))
+    .slice(0, 6)
+    .map((ch) => ({ a: ch, b: '', label: ch.toUpperCase() }));
 
   const copyCode = async () => {
     if (!report.challengeCode) return;
@@ -277,11 +289,14 @@ export function ReportView({
           </div>
         </div>
 
-        {/* Focused one-line coaching takeaway */}
-        <p className="mt-5 text-sm leading-relaxed text-slate-300">
-          <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">Coach · </span>
-          {coachInsight}
-        </p>
+        {/* Focused one-line coaching takeaway & next rank goal */}
+        <div className="mt-5 space-y-1.5 text-sm leading-relaxed">
+          <p className="text-slate-300">
+            <span className="font-mono text-xs font-semibold tracking-wider text-cyan-400 uppercase">Coach · </span>
+            {coachInsight}
+          </p>
+          <p className="text-xs text-slate-400">{nextRankGoal}</p>
+        </div>
 
         {currentTrack && report.lessonStars !== undefined && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-[#0b1220] px-5 py-4">
@@ -340,6 +355,11 @@ export function ReportView({
           )}
           {ergo.handGap != null && (
             <span>Hand delta <strong className={`font-mono ${ergo.handGap >= 6 ? 'text-rose-400' : 'text-emerald-400'}`}>{ergo.handGap}%</strong></span>
+          )}
+          {(report.leftReactionMs != null || report.rightReactionMs != null) && (
+            <span>
+              Lock speed <strong className="font-mono text-slate-200">L {report.leftReactionMs ?? '--'}ms / R {report.rightReactionMs ?? '--'}ms</strong>
+            </span>
           )}
           {report.drillsTotal > 0 && (
             <span>Clean drills <strong className="font-mono text-amber-300">{report.drillsClean}/{report.drillsTotal}</strong></span>
@@ -490,7 +510,19 @@ export function ReportView({
           </section>
 
           <section className="rounded-xl border border-slate-800 bg-[#0b1220] p-5">
-            <h2 className="text-sm font-semibold text-slate-200">Key Confusions This Run</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-200">Key Confusions This Run</h2>
+              {confusedTargets.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onStartDrill(confusedTargets)}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md bg-rose-400/90 px-3 py-1.5 text-xs font-bold text-[#070b14] transition-colors hover:bg-rose-300"
+                >
+                  <Target className="h-3.5 w-3.5" />
+                  Drill Confused Keys
+                </button>
+              )}
+            </div>
             <p className="mt-1 text-xs text-slate-400">Shows which key you pressed when a different key was expected.</p>
             {confusions.length > 0 ? (
               <div className="mt-4 divide-y divide-slate-800/80">

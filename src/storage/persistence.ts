@@ -25,6 +25,7 @@ export function createDefaultConfig(): PersistedConfig {
     board: 'grid',
     sk: 2,
     fx: 1,
+    music: 0,
     pan: 1,
     mute: 0,
     vol: 0.85,
@@ -101,6 +102,7 @@ function mergeConfig(base: PersistedConfig, patch: Partial<PersistedConfig>): Pe
     lp: patch.lp && typeof patch.lp === 'object' ? patch.lp : {},
     seen: patch.seen && typeof patch.seen === 'object' ? patch.seen : {},
     vol: typeof patch.vol === 'number' ? Math.max(0, Math.min(1, patch.vol)) : base.vol,
+    music: patch.music != null ? Number(patch.music) : 0,
     coach: patch.coach != null ? Number(patch.coach) : 1,
   };
 }
