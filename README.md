@@ -2,7 +2,7 @@
 
 # 🛡️ CORTEX: Last Light
 
-### Two hands. Two skies. Eight cities.
+### Two hands. Two skies. Eight cities
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](#)
 [![Vite](https://img.shields.io/badge/Vite-TypeScript-646CFF?style=for-the-badge&logo=vite&logoColor=white)](#)
