@@ -1,0 +1,6 @@
+{
+  "name": "CORTEX: Last Light",
+  "description": "A dual-sky typing defense game that trains left- and right-hand independence on split and columnar keyboards, featuring live finger coaching, confusion-matrix diagnostics, deterministic daily seeds, and custom ZMK keymap support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
