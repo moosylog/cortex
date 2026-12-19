@@ -204,6 +204,14 @@ export class CortexSimulation {
     return this.cfg.cb ? ['#3fa9ff', '#ffb000'] : ['#22d3ee', '#fb7185'];
   }
 
+  isChill(): boolean {
+    return this.diffId === 0;
+  }
+
+  getJamDuration(): number {
+    return this.isChill() ? 0.35 : 0.7;
+  }
+
   getBlastRadius(): number {
     return 64 + Math.min(this.combo, 40) * 1.1 + Math.min(this.alt, 20) * 1.25;
   }
@@ -295,8 +303,15 @@ export class CortexSimulation {
       if (scope === 'home-top') return k.r <= 1;
     }
     if (this.mode === 4) return true; // Drill mode unlocks keys needed for target pairs
-    if (this.wave >= 4) return true;
     if (this.cfg.ak && !this.seed) return true;
+    if (this.isChill()) {
+      if (this.wave >= 6) return true;
+      if (k.x) return false;
+      if (this.wave >= 4) return k.r <= 1;
+      if (this.wave === 3) return k.r === 1;
+      return k.r === 1 && k.c !== 4 && k.c !== 5;
+    }
+    if (this.wave >= 4) return true;
     if (k.x) return false;
     if (this.wave === 3) return k.r <= 1;
     if (this.wave === 2) return k.r === 1;
@@ -428,6 +443,9 @@ export class CortexSimulation {
   }
 
   private paceFactor(): number {
+    if (this.isChill()) {
+      return Math.min(0.86, 0.62 + 0.04 * (this.wave - 1));
+    }
     return Math.min(1.12, 0.74 + 0.068 * (this.wave - 1));
   }
 
@@ -646,7 +664,7 @@ export class CortexSimulation {
       ? this.activeLesson.speedMult
       : this.diffId === 3
         ? Math.max(0.75, Math.min(1, 1 + ((this.seed ? 1 : this.cfg.ad || 1) - 1) * 0.5))
-        : ([0.75, 1, 1.25][this.diffId] ?? 1);
+        : ([0.45, 1, 1.25][this.diffId] ?? 1);
     this.speedDelta = 0;
 
     const matchingBoard = this.cfg.sc.filter((s) => s.b === this.board.id && s.md === this.mode && s.d === this.diffId);
@@ -693,7 +711,7 @@ export class CortexSimulation {
     } else {
       [0, 1, 0, 1].forEach((h) => this.spawnWarhead(h as HandSide, { len: 1, v: 26 }));
       this.showHint('Now intercept them as they fall', {
-        sub: 'A wrong key jams that hand for 0.7s. Alternate hands to grow blasts and charge Sync.',
+        sub: `A wrong key jams that hand for ${this.getJamDuration()}s. Alternate hands to grow blasts and charge Sync.`,
         isTut: true,
       });
     }
@@ -766,7 +784,12 @@ export class CortexSimulation {
     this.killProgressSum = 0;
     this.killProgressCount = 0;
     this.updatePools();
-    this.waveRemaining = this.mode === 4 ? 10 + this.wave * 2 : 5 + this.wave * 3;
+    this.waveRemaining =
+      this.mode === 4
+        ? 10 + this.wave * 2
+        : this.isChill()
+          ? 4 + this.wave * 2
+          : 5 + this.wave * 3;
     this.plannedSpawns = [];
     this.waveElapsed = 0;
     this.boss = null;
@@ -796,26 +819,32 @@ export class CortexSimulation {
       this.preplanSeededWave();
     }
 
+    const isNewKeysWave = this.isChill()
+      ? this.wave === 3 || this.wave === 4 || this.wave === 6
+      : this.wave === 2 || this.wave === 3 || this.wave === 4;
     const label = this.activeLesson
       ? `${this.activeLesson.title.toUpperCase()} · ${this.wave}/${this.activeLesson.waves}`
       : this.mode === 4
         ? `DRILL WAVE ${this.wave}`
-        : `WAVE ${this.wave}` + (this.wave === 2 || this.wave === 3 || this.wave === 4 ? ' · NEW KEYS' : '');
+        : `WAVE ${this.wave}` + (isNewKeysWave ? ' · NEW KEYS' : '');
     this.showBanner(label, this.mode === 4 ? '#f59e0b' : '#22d3ee');
     this.audio.beep(520, 0.28, 0.065, 'triangle');
   }
 
   private preplanSeededWave(): void {
-    const iv = Math.max(0.8, 2.6 - this.wave * 0.15) / this.speedMult / this.paceFactor();
+    const iv = this.isChill()
+      ? Math.min(3.4, Math.max(1.8, 3.2 - this.wave * 0.14))
+      : Math.max(0.8, 2.6 - this.wave * 0.15) / this.speedMult / this.paceFactor();
+    const minSpecialWave = this.isChill() ? 4 : 3;
     let i = 0;
     while (this.waveRemaining > 0) {
       const h = (i % 2) as HandSide;
       const at = (i * iv) / 2;
       const r = this.rng();
-      if (this.wave >= 3 && r < 0.07 && this.waveRemaining > 3) {
+      if (this.wave >= minSpecialWave && r < 0.07 && this.waveRemaining > 3) {
         const pair = this.spawnLinkPair(true);
         pair.forEach((e, j) => this.plannedSpawns.push({ at, h: j as HandSide, e }));
-      } else if (this.wave >= 3 && r < 0.13 && this.waveRemaining > 5) {
+      } else if (this.wave >= minSpecialWave && r < 0.13 && this.waveRemaining > 5) {
         const sq = this.spawnSquad(h, true);
         sq.forEach((e) => this.plannedSpawns.push({ at, h, e }));
       } else {
@@ -841,7 +870,11 @@ export class CortexSimulation {
         } else if (opts.len === 1) {
           code = this.pickChar(this.pools[h]);
         } else {
-          const targetLen = 1 + (this.rng() < Math.min(0.6, this.wave * 0.08) ? 1 : 0) + (this.wave > 3 && this.rng() < 0.25 ? 1 : 0);
+          const targetLen = this.isChill()
+            ? this.wave <= 2
+              ? 1
+              : 1 + (this.rng() < (this.wave <= 5 ? 0.35 : 0.5) ? 1 : 0) + (this.wave >= 6 && this.rng() < 0.12 ? 1 : 0)
+            : 1 + (this.rng() < Math.min(0.6, this.wave * 0.08) ? 1 : 0) + (this.wave > 3 && this.rng() < 0.25 ? 1 : 0);
           code = this.buildWordCode(h, targetLen);
         }
         tries++;
@@ -896,19 +929,20 @@ export class CortexSimulation {
 
     const r = this.rng();
     const hasMissingCity = this.cities[0].includes(0) || this.cities[1].includes(0);
+    const chill = this.isChill();
     const isRepair =
       !this.seed &&
       this.mode !== 4 &&
-      r < (hasMissingCity ? 0.08 : 0.04) &&
+      r < (hasMissingCity ? (chill ? 0.12 : 0.08) : 0.04) &&
       !this.warheads[0].some((w) => w.kind === 'r') &&
       !this.warheads[1].some((w) => w.kind === 'r');
-    const isDart = !isRepair && this.wave >= 3 && r < 0.17;
-    const isMirv = !isRepair && !isDart && this.wave >= 2 && r < 0.31;
+    const isDart = !isRepair && this.wave >= (chill ? 5 : 3) && r < 0.17;
+    const isMirv = !isRepair && !isDart && this.wave >= (chill ? 4 : 2) && r < 0.31;
     const isDrill =
       !isRepair &&
       !isDart &&
       !isMirv &&
-      this.wave >= 2 &&
+      this.wave >= (chill ? 3 : 2) &&
       this.rng() < Math.min(0.28, 0.14 + this.wave * 0.015) &&
       !this.warheads[h].some((w) => w.kind === 'b');
 
@@ -917,7 +951,7 @@ export class CortexSimulation {
       isDart || isRepair
         ? { len: 1, deferPush }
         : isDrill
-          ? { len: 2 + (this.wave > 3 && this.rng() < 0.3 ? 1 : 0), bg: true, deferPush }
+          ? { len: 2 + (!chill && this.wave > 3 && this.rng() < 0.3 ? 1 : 0), bg: true, deferPush }
           : { deferPush }
     );
     if (!e) return null;
@@ -928,7 +962,7 @@ export class CortexSimulation {
       this.onceHint('repair', 'Emerald REPAIR beacon: catch it to rebuild a city or boost Sync +20%.');
     } else if (isDart) {
       e.kind = 'd';
-      e.v *= 2.05;
+      e.v *= chill ? 1.4 : 2.05;
       this.onceHint('dart', 'DART: Fast single letter. Intercept it first.');
     } else if (isMirv) {
       e.kind = 'm';
@@ -1055,21 +1089,24 @@ export class CortexSimulation {
       this.cfg.cm[ck] = (this.cfg.cm[ck] || 0) + 1;
     }
 
+    const jamDur = this.getJamDuration();
     this.lastFlash = { ch: typedCh, expected: expectedCh, ok: false, ts: performance.now() };
-    this.jam[h] = 0.7;
+    this.jam[h] = jamDur;
     this.combo = 0;
     this.alt = 0;
     this.overdrive = false;
-    this.sync = Math.max(0, this.sync - 30);
+    this.sync = Math.max(0, this.sync - (this.isChill() ? 10 : 30));
 
     const locked = this.locks[h];
     if (locked) {
       locked.mist = (locked.mist || 0) + 1;
-      locked.typed = 0;
-      this.locks[h] = null;
+      if (!this.isChill()) {
+        locked.typed = 0;
+        this.locks[h] = null;
+      }
     }
 
-    this.onceHint('jam', 'Wrong key: that hand jams for 0.7s and breaks your streak.');
+    this.onceHint('jam', `Wrong key: that hand jams for ${jamDur}s and breaks your streak.`);
     this.audio.keyStroke(h, false, 0);
     this.audio.beep(115, 0.14, 0.08, 'square', h ? 0.5 : -0.5);
   }
@@ -1472,8 +1509,11 @@ export class CortexSimulation {
       this.pauseBetweenWaves -= dt;
       if (this.pauseBetweenWaves <= 0) this.startWave();
     } else {
-      const maxOn = Math.min(5, 2 + Math.floor(this.wave / 2));
-      const iv = Math.max(0.62, 1.95 - this.wave * 0.14) / this.speedMult / this.paceFactor();
+      const chill = this.isChill();
+      const maxOn = chill ? Math.min(3, 1 + Math.floor(this.wave / 3)) : Math.min(5, 2 + Math.floor(this.wave / 2));
+      const iv = chill
+        ? Math.min(3.4, Math.max(1.8, 3.2 - this.wave * 0.14))
+        : Math.max(0.62, 1.95 - this.wave * 0.14) / this.speedMult / this.paceFactor();
 
       if (this.seed) {
         this.waveElapsed += dt;
@@ -1491,13 +1531,14 @@ export class CortexSimulation {
         }
         if (
           (this.activeLesson?.emphasis === 'alternation' || this.mode !== 4) &&
+          (!chill || this.wave >= 2) &&
           this.waveRemaining > 3 &&
           !this.warheads[0].some((e) => e.pair) &&
           this.rng() < dt * (this.activeLesson?.emphasis === 'alternation' ? 0.48 : 0.16)
         ) {
           this.spawnLinkPair();
         }
-        if (this.mode !== 4 && this.wave >= 2 && this.waveRemaining > 5 && this.rng() < dt * 0.11) {
+        if (this.mode !== 4 && this.wave >= (chill ? 4 : 2) && this.waveRemaining > 5 && this.rng() < dt * 0.11) {
           const sh = Math.floor(this.rng() * 2) as HandSide;
           if (this.warheads[sh].length <= 1) this.spawnSquad(sh);
         }
@@ -1512,15 +1553,28 @@ export class CortexSimulation {
         this.showHint('Type the word across both hands, in order.', { ms: 3200 });
       }
       if (this.boss) {
-        this.boss.p += dt / (10 + 1.5 * this.boss.w.length);
+        const bossDur = chill ? 16 + 2.6 * this.boss.w.length : 10 + 1.5 * this.boss.w.length;
+        this.boss.p += dt / bossDur;
         if (this.boss.p >= 1) {
           this.boss = null;
-          for (let h = 0; h < 2; h++) {
-            const idx = this.cities[h].indexOf(1);
+          if (chill) {
+            const leftAlive = this.cities[0].filter(Boolean).length;
+            const rightAlive = this.cities[1].filter(Boolean).length;
+            const side: HandSide = leftAlive >= rightAlive ? 0 : 1;
+            const idx = this.cities[side].indexOf(1);
             if (idx >= 0) {
-              this.cities[h][idx] = 0;
+              this.cities[side][idx] = 0;
               this.lostCities++;
               this.lostCityThisWave = true;
+            }
+          } else {
+            for (let h = 0; h < 2; h++) {
+              const idx = this.cities[h].indexOf(1);
+              if (idx >= 0) {
+                this.cities[h][idx] = 0;
+                this.lostCities++;
+                this.lostCityThisWave = true;
+              }
             }
           }
           this.combo = 0;
@@ -1536,7 +1590,7 @@ export class CortexSimulation {
         this.score += bonus;
         this.showBanner(`WAVE CLEARED +${bonus}${flawless ? ' · FLAWLESS' : ''}`, '#34d399');
         this.audio.waveClearFanfare(flawless > 0);
-        if (this.wave % 2 === 0) {
+        if (chill || this.wave % 2 === 0) {
           const side: HandSide = this.cities[0].filter(Boolean).length <= this.cities[1].filter(Boolean).length ? 0 : 1;
           const dead = [0, 1, 2, 3].filter((i) => !this.cities[side][i]);
           if (dead.length) {

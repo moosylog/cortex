@@ -217,7 +217,7 @@ export function MenuScreen({
                       onChange={(e) => onUpdateCfg({ dif: Number(e.target.value) as DifficultyId })}
                       className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#070b14] px-3 py-2.5 text-sm text-slate-100 focus:border-cyan-400 focus:outline-none"
                     >
-                      <option value={0}>Chill</option>
+                      <option value={0}>Chill (Beginner)</option>
                       <option value={1}>Normal</option>
                       <option value={2}>Hard</option>
                       <option value={3}>Adaptive</option>
@@ -241,6 +241,12 @@ export function MenuScreen({
                       className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#070b14] px-3 py-2 font-mono text-sm text-slate-100 placeholder:text-slate-600 focus:border-cyan-400 focus:outline-none"
                     />
                   </div>
+                )}
+
+                {cfg.dif === 0 && (
+                  <p className="mt-3 text-xs leading-relaxed text-emerald-300/90">
+                    Chill is built for beginners: much slower falling speed, single letters first, fewer warheads per sky, gentle 0.35s jams that keep your word progress, slower key unlocks, and a city rebuilt after every wave.
+                  </p>
                 )}
 
                 {cfg.dif === 3 && (
@@ -561,7 +567,7 @@ export function MenuScreen({
                 <strong className="text-white">Chains &amp; clusters.</strong> Destroying a warhead creates a blast; any neighbor caught inside explodes too for escalating chain multipliers. Chains of 5+ fire a shockwave into the opposite sky.
               </p>
               <p>
-                <strong className="text-white">Jams &amp; alternation.</strong> A wrong key jams that hand for 0.7s and breaks your streak. Switching hands grows blast radius and charges the purple Sync bar.
+                <strong className="text-white">Jams &amp; alternation.</strong> A wrong key jams that hand for 0.7s (0.35s on Chill, keeping your lock) and breaks your streak. Switching hands grows blast radius and charges the purple Sync bar.
               </p>
               <p>
                 <strong className="text-white">Motherships.</strong> Every third wave, a carrier spans both monitors with a real word. Type it in order across both hands before it lands.

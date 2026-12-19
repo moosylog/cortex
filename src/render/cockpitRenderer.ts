@@ -659,7 +659,7 @@ export class CockpitRenderer {
 
     // Jammed visual lock overlay with shrinking recovery timer bar
     if (sim.jam[hand] > 0) {
-      const jamRatio = Math.max(0, Math.min(1, sim.jam[hand] / 0.7));
+      const jamRatio = Math.max(0, Math.min(1, sim.jam[hand] / sim.getJamDuration()));
       ctx.fillStyle = 'rgba(251,113,133,0.16)';
       ctx.fillRect(0, 0, w, H);
       ctx.strokeStyle = 'rgba(251,113,133,0.6)';

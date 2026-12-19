@@ -663,4 +663,83 @@ describe('Championship Ergonomics & Grade Analytics', () => {
     assert.equal(sim.overdrive, false);
     assert.ok(sim.blasts[0].some((b) => !b.bad && b.pu && b.max >= 170));
   });
+
+  it('softens Chill difficulty with slower speed, 0.35s jams, preserved locks, and smaller Sync penalty', () => {
+    const chillCfg = createDefaultConfig();
+    chillCfg.dif = 0;
+    chillCfg.mute = 1;
+    let chillHud: HudSnapshot | null = null;
+    const chillSim = new CortexSimulation(chillCfg, new CortexAudio(), {
+      onSave: () => {},
+      onHud: (snap) => {
+        chillHud = snap;
+      },
+      onReport: () => {},
+    });
+    assert.equal(chillSim.start({ tutorial: false }), null);
+    assert.equal(chillSim.isChill(), true);
+    assert.equal(chillSim.getJamDuration(), 0.35);
+    assert.equal((chillHud as HudSnapshot | null)?.speedMult, 0.45);
+
+    chillSim.sync = 50;
+    chillSim.warheads[0] = [
+      {
+        id: 501,
+        code: 'as',
+        typed: 0,
+        mist: 0,
+        x0: 0.5,
+        y0: 50,
+        tx: 0.5,
+        ti: 1,
+        p: 0.25,
+        v: 20,
+        kind: '',
+        bornAt: performance.now(),
+        sepOffsetY: 0,
+      },
+    ];
+    chillSim.handleKeyPress('a'); // lock onto 'as', typed=1
+    chillSim.handleKeyPress('d'); // mistake
+    assert.equal(chillSim.jam[0], 0.35);
+    assert.equal(chillSim.sync, 40);
+    assert.equal(chillSim.warheads[0][0].typed, 1); // progress preserved on Chill!
+    assert.equal(chillSim.locks[0], chillSim.warheads[0][0]);
+
+    // Ensure Normal keeps classic 0.7s jam and resets lock progress
+    const normCfg = createDefaultConfig();
+    normCfg.dif = 1;
+    normCfg.mute = 1;
+    const normSim = new CortexSimulation(normCfg, new CortexAudio(), {
+      onSave: () => {},
+      onHud: () => {},
+      onReport: () => {},
+    });
+    assert.equal(normSim.start({ tutorial: false }), null);
+    assert.equal(normSim.getJamDuration(), 0.7);
+    normSim.sync = 50;
+    normSim.warheads[0] = [
+      {
+        id: 502,
+        code: 'as',
+        typed: 0,
+        mist: 0,
+        x0: 0.5,
+        y0: 50,
+        tx: 0.5,
+        ti: 1,
+        p: 0.25,
+        v: 40,
+        kind: '',
+        bornAt: performance.now(),
+        sepOffsetY: 0,
+      },
+    ];
+    normSim.handleKeyPress('a');
+    normSim.handleKeyPress('d');
+    assert.equal(normSim.jam[0], 0.7);
+    assert.equal(normSim.sync, 20);
+    assert.equal(normSim.warheads[0][0].typed, 0);
+    assert.equal(normSim.locks[0], null);
+  });
 });
